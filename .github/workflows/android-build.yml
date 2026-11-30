@@ -33,7 +33,7 @@ jobs:
           accept-android-sdk-licenses: true
 
       - name: Install Android SDK platform
-        run: sdkmanager "platforms;android-37"
+        run: sdkmanager "platforms;android-37.0"
 
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
