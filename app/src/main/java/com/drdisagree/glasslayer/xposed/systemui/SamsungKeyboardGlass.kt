@@ -100,7 +100,7 @@ object SamsungKeyboardGlass {
             "capture=${ScreenCaptureBridge.isAvailable} " +
             "backdrop=${BackdropCapture.isAvailable} " +
             "compose=${ComposeLiquidGlass.isAvailable} " +
-            "glass=${GlassConfig.glassAvailable} active=${GlassConfig.keyboardActive}
+            "glass=${GlassConfig.glassAvailable} active=${GlassConfig.keyboardActive}"
         if (state != lastReport) {
             lastReport = state
             HookEnv.log("$LOG_TAG: $state")
