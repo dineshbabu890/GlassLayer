@@ -2,6 +2,7 @@ package com.drdisagree.glasslayer.xposed
 
 import com.drdisagree.glasslayer.xposed.hook.HookEnv
 import com.drdisagree.glasslayer.xposed.apps.AppModule
+import com.drdisagree.glasslayer.xposed.apps.SamsungKeyboardModule
 import com.drdisagree.glasslayer.xposed.systemui.SystemUiModule
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
@@ -30,6 +31,11 @@ class ModuleMain : XposedModule() {
                 if (!AppModule.claim()) return
                 HookEnv.init(this, param.classLoader)
                 AppModule.start(param.applicationInfo)
+            }
+
+            SamsungKeyboardModule.PACKAGE -> {
+                if (processName != null && processName != SamsungKeyboardModule.PACKAGE) return
+                SamsungKeyboardModule.start(this, param.classLoader)
             }
         }
     }
