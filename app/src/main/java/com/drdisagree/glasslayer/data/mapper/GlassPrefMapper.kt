@@ -36,6 +36,7 @@ object GlassPrefMapper {
         GlassToggle.SETTINGS_CARDS -> PrefKeys.SETTINGS_CARDS
         GlassToggle.INSTALLER_DIALOGS -> PrefKeys.INSTALLER_DIALOGS
         GlassToggle.KEYBOARD -> PrefKeys.KEYBOARD
+        GlassToggle.SAMSUNG_KEYBOARD -> PrefKeys.SAMSUNG_KEYBOARD
         GlassToggle.QS_MOTION -> PrefKeys.QS_MOTION
         GlassToggle.UNLOCK_RIPPLE -> PrefKeys.UNLOCK_RIPPLE
         GlassToggle.CHARGING_RIPPLE -> PrefKeys.CHARGING_RIPPLE
@@ -98,6 +99,9 @@ object GlassPrefMapper {
         GlassLevel.KEYBOARD_TINT -> PrefKeys.KEYBOARD_TINT
         GlassLevel.KEYBOARD_KEY_TINT -> PrefKeys.KEYBOARD_KEY_TINT
         GlassLevel.KEYBOARD_ACCENT_TINT -> PrefKeys.KEYBOARD_ACCENT_TINT
+        GlassLevel.SAMSUNG_KEYBOARD_TINT -> PrefKeys.SAMSUNG_KEYBOARD_TINT
+        GlassLevel.SAMSUNG_KEYBOARD_KEY_TINT -> PrefKeys.SAMSUNG_KEYBOARD_KEY_TINT
+        GlassLevel.SAMSUNG_KEYBOARD_ACCENT_TINT -> PrefKeys.SAMSUNG_KEYBOARD_ACCENT_TINT
         GlassLevel.UNLOCK_RIPPLE_DURATION -> PrefKeys.UNLOCK_RIPPLE_DURATION
         GlassLevel.UNLOCK_RIPPLE_STRENGTH -> PrefKeys.UNLOCK_RIPPLE_STRENGTH
         GlassLevel.UNLOCK_RIPPLE_SPEED -> PrefKeys.UNLOCK_RIPPLE_SPEED
@@ -152,6 +156,9 @@ object GlassPrefMapper {
         GlassLevel.KEYBOARD_TINT -> PrefKeys.DEFAULT_KEYBOARD_TINT
         GlassLevel.KEYBOARD_KEY_TINT -> PrefKeys.DEFAULT_KEYBOARD_KEY_TINT
         GlassLevel.KEYBOARD_ACCENT_TINT -> PrefKeys.DEFAULT_KEYBOARD_ACCENT_TINT
+        GlassLevel.SAMSUNG_KEYBOARD_TINT -> PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_TINT
+        GlassLevel.SAMSUNG_KEYBOARD_KEY_TINT -> PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_KEY_TINT
+        GlassLevel.SAMSUNG_KEYBOARD_ACCENT_TINT -> PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_ACCENT_TINT
         GlassLevel.UNLOCK_RIPPLE_DURATION -> PrefKeys.DEFAULT_UNLOCK_RIPPLE_DURATION
         GlassLevel.UNLOCK_RIPPLE_STRENGTH -> PrefKeys.DEFAULT_UNLOCK_RIPPLE_STRENGTH
         GlassLevel.UNLOCK_RIPPLE_SPEED -> PrefKeys.DEFAULT_UNLOCK_RIPPLE_SPEED
@@ -196,6 +203,7 @@ object GlassPrefMapper {
         GlassSurface.SETTINGS_CARDS -> PrefKeys.SETTINGS_CARDS
         GlassSurface.INSTALLER_DIALOGS -> PrefKeys.INSTALLER_DIALOGS
         GlassSurface.KEYBOARD -> PrefKeys.KEYBOARD
+        GlassSurface.SAMSUNG_KEYBOARD -> PrefKeys.SAMSUNG_KEYBOARD
     }
 
     fun key(surface: GlassSurface, param: StyleParam): String = PrefKeys.styleOverride(key(surface), key(param))

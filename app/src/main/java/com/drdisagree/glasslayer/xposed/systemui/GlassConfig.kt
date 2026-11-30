@@ -184,6 +184,14 @@ object GlassConfig {
     var keyboardKeyTint = PrefKeys.DEFAULT_KEYBOARD_KEY_TINT / 100f
     var keyboardAccentTint = PrefKeys.DEFAULT_KEYBOARD_ACCENT_TINT / 100f
         private set
+    var samsungKeyboard = PrefKeys.DEFAULT_MODULE
+        private set
+    var samsungKeyboardTint = PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_TINT / 100f
+        private set
+    var samsungKeyboardKeyTint = PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_KEY_TINT / 100f
+        private set
+    var samsungKeyboardAccentTint = PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_ACCENT_TINT / 100f
+        private set
 
     @Volatile
     private var global = SurfaceStyle(PrefKeys.DEFAULT_BLUR_RADIUS * density(), LiquidGlassStyle())
@@ -280,6 +288,9 @@ object GlassConfig {
 
     val keyboardActive: Boolean
         get() = enabled && keyboard
+
+    val samsungKeyboardActive: Boolean
+        get() = enabled && samsungKeyboard
 
     val glassAvailable: Boolean
         get() = liveGlass && isActive
@@ -404,6 +415,10 @@ object GlassConfig {
         keyboardTint = percent(PrefKeys.KEYBOARD_TINT, PrefKeys.DEFAULT_KEYBOARD_TINT)
         keyboardKeyTint = percent(PrefKeys.KEYBOARD_KEY_TINT, PrefKeys.DEFAULT_KEYBOARD_KEY_TINT)
         keyboardAccentTint = percent(PrefKeys.KEYBOARD_ACCENT_TINT, PrefKeys.DEFAULT_KEYBOARD_ACCENT_TINT)
+        samsungKeyboard = ModulePrefs.boolean(PrefKeys.SAMSUNG_KEYBOARD, PrefKeys.DEFAULT_MODULE)
+        samsungKeyboardTint = percent(PrefKeys.SAMSUNG_KEYBOARD_TINT, PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_TINT)
+        samsungKeyboardKeyTint = percent(PrefKeys.SAMSUNG_KEYBOARD_KEY_TINT, PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_KEY_TINT)
+        samsungKeyboardAccentTint = percent(PrefKeys.SAMSUNG_KEYBOARD_ACCENT_TINT, PrefKeys.DEFAULT_SAMSUNG_KEYBOARD_ACCENT_TINT)
     }
 
     private fun styleOf(blurDp: Float, refraction: Float, reflection: Float, rim: Float, shadow: Float) =

@@ -94,6 +94,10 @@ object PrefKeys {
     const val KEYBOARD_TINT = "keyboard_tint"
     const val KEYBOARD_KEY_TINT = "keyboard_key_tint"
     const val KEYBOARD_ACCENT_TINT = "keyboard_accent_tint"
+    const val SAMSUNG_KEYBOARD = "samsung_keyboard"
+    const val SAMSUNG_KEYBOARD_TINT = "samsung_keyboard_tint"
+    const val SAMSUNG_KEYBOARD_KEY_TINT = "samsung_keyboard_key_tint"
+    const val SAMSUNG_KEYBOARD_ACCENT_TINT = "samsung_keyboard_accent_tint"
     const val SETTINGS_CARD_TINT = "settings_card_tint"
     const val SETTINGS_ICON_TINT = "settings_icon_tint"
     const val SETTINGS_ACCENT_TINT = "settings_accent_tint"
@@ -124,7 +128,8 @@ object PrefKeys {
         TRANSITIONS,
         SETTINGS_CARDS,
         INSTALLER_DIALOGS,
-        KEYBOARD
+        KEYBOARD,
+        SAMSUNG_KEYBOARD
     )
     val STYLE_PARAMS = listOf(BLUR_RADIUS, REFRACTION, REFLECTION, RIM, SHADOW)
 
@@ -184,6 +189,9 @@ object PrefKeys {
     const val DEFAULT_KEYBOARD_TINT = 85f
     const val DEFAULT_KEYBOARD_KEY_TINT = 45f
     const val DEFAULT_KEYBOARD_ACCENT_TINT = 80f
+    const val DEFAULT_SAMSUNG_KEYBOARD_TINT = 85f
+    const val DEFAULT_SAMSUNG_KEYBOARD_KEY_TINT = 45f
+    const val DEFAULT_SAMSUNG_KEYBOARD_ACCENT_TINT = 80f
     const val DEFAULT_UNLOCK_RIPPLE_DURATION = 1400f
     const val DEFAULT_UNLOCK_RIPPLE_STRENGTH = 100f
     const val DEFAULT_UNLOCK_RIPPLE_SPEED = 100f

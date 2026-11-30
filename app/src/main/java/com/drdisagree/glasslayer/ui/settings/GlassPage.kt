@@ -281,6 +281,16 @@ enum class GlassPage(
         true,
         listOf(GlassLevel.KEYBOARD_TINT, GlassLevel.KEYBOARD_KEY_TINT, GlassLevel.KEYBOARD_ACCENT_TINT),
         listOf(StyleParam.BLUR_RADIUS, StyleParam.REFLECTION, StyleParam.RIM)
+    ),
+    SAMSUNG_KEYBOARD(
+        R.string.mod_samsung_keyboard,
+        R.string.page_samsung_keyboard_title,
+        R.string.mod_samsung_keyboard_summary,
+        GlassToggle.SAMSUNG_KEYBOARD,
+        GlassSurface.SAMSUNG_KEYBOARD,
+        true,
+        listOf(GlassLevel.SAMSUNG_KEYBOARD_TINT, GlassLevel.SAMSUNG_KEYBOARD_KEY_TINT, GlassLevel.SAMSUNG_KEYBOARD_ACCENT_TINT),
+        listOf(StyleParam.BLUR_RADIUS, StyleParam.REFLECTION, StyleParam.RIM)
     );
 
     val hasSettings: Boolean

@@ -95,7 +95,7 @@ object SamsungKeyboardGlass {
         }
 
         val state = "board=${board.width}x${board.height} panels=$panelsAttached keys=$keysAttached " +
-            "nativeGlass=${BackdropCapture.isAvailable} active=${GlassConfig.keyboardActive}"
+            "nativeGlass=${BackdropCapture.isAvailable} active=${GlassConfig.samsungKeyboardActive}"
         if (state != lastReport) {
             lastReport = state
             HookEnv.log("$LOG_TAG: $state")
@@ -145,8 +145,8 @@ object SamsungKeyboardGlass {
         )
         ViewGlassUnderlay.attach(
             view = view,
-            surfaceKey = PrefKeys.KEYBOARD,
-            active = { GlassConfig.keyboardActive },
+            surfaceKey = PrefKeys.SAMSUNG_KEYBOARD,
+            active = { GlassConfig.samsungKeyboardActive },
             tint = { 0f },
             source = { panelSource(it) },
             rimOnTop = true,
@@ -164,11 +164,11 @@ object SamsungKeyboardGlass {
 
         ViewGlassUnderlay.attach(
             view = view,
-            surfaceKey = PrefKeys.KEYBOARD,
-            active = { GlassConfig.keyboardActive },
+            surfaceKey = PrefKeys.SAMSUNG_KEYBOARD,
+            active = { GlassConfig.samsungKeyboardActive },
             tint = {
-                if (AccentColors.isAccent(view)) GlassConfig.keyboardAccentTint
-                else GlassConfig.keyboardKeyTint
+                if (AccentColors.isAccent(view)) GlassConfig.samsungKeyboardAccentTint
+                else GlassConfig.samsungKeyboardKeyTint
             },
             source = { keySource(it) },
             tintInGlass = true,
@@ -184,7 +184,7 @@ object SamsungKeyboardGlass {
      * with an equivalent GradientDrawable. The original drawable is restored when disabled.
      */
     private fun panelSource(view: View): Drawable? {
-        if (!GlassConfig.keyboardActive) return null
+        if (!GlassConfig.samsungKeyboardActive) return null
         val current = view.background ?: return null
         val existing = panelBackgrounds[view]
         if (existing != null && current === existing.replacement) return existing.replacement
@@ -224,7 +224,7 @@ object SamsungKeyboardGlass {
             ?: SolidShapes.of(view.background)?.color?.getColorForState(view.drawableState, Color.TRANSPARENT)
             ?: Color.TRANSPARENT
         if (Color.alpha(color) == 0) return Color.TRANSPARENT
-        val alpha = (Color.alpha(color) * GlassConfig.keyboardTint).roundToInt().coerceIn(0, 255)
+        val alpha = (Color.alpha(color) * GlassConfig.samsungKeyboardTint).roundToInt().coerceIn(0, 255)
         return ColorUtils.setAlphaComponent(color, alpha)
     }
 
@@ -241,8 +241,8 @@ object SamsungKeyboardGlass {
         val blur = blurDrawables[view] ?: return
         val radius = radiusPx(view)
         blur.call("setCornerRadius", radius, radius, 0f, 0f)
-        val blurRadius = if (GlassConfig.keyboardActive) {
-            GlassConfig.surface(PrefKeys.KEYBOARD).blurRadiusPx.roundToInt()
+        val blurRadius = if (GlassConfig.samsungKeyboardActive) {
+            GlassConfig.surface(PrefKeys.SAMSUNG_KEYBOARD).blurRadiusPx.roundToInt()
         } else {
             0
         }
@@ -261,7 +261,7 @@ object SamsungKeyboardGlass {
 
     fun refresh() {
         mainHandler.post {
-            if (!GlassConfig.keyboardActive) restorePanelBackgrounds()
+            if (!GlassConfig.samsungKeyboardActive) restorePanelBackgrounds()
             blurDrawables.keys.toList().forEach(::updateBlur)
             ViewGlassUnderlay.refresh()
             trackedDecor.toList().forEach { decor ->
