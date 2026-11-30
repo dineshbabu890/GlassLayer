@@ -35,7 +35,7 @@ class ModuleMain : XposedModule() {
 
             SamsungKeyboardModule.PACKAGE -> {
                 if (processName != null && processName != SamsungKeyboardModule.PACKAGE) return
-                SamsungKeyboardModule.start(this, param.classLoader)
+                SamsungKeyboardModule.start(this, param.classLoader, param.applicationInfo)
             }
         }
     }
