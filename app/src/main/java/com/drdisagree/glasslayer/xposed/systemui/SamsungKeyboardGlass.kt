@@ -173,6 +173,7 @@ object SamsungKeyboardGlass {
             source = { keySource(it) },
             tintInGlass = true,
             rimOnTop = true,
+            sheenOnTop = true,
             glassAvailable = { BackdropCapture.isAvailable }
         )
         return true
