@@ -105,7 +105,6 @@ internal object SamsungKeyBevel {
             canvas.clipPath(path)
             canvas.drawRect(bounds, bodyPaint)
             canvas.restoreToCount(save)
-            canvas.drawPath(path, edgePaint)
         }
 
         private fun rebuild() {
@@ -118,12 +117,12 @@ internal object SamsungKeyBevel {
                 0f,
                 bounds.bottom,
                 intArrayOf(
-                    white(0.12f * reflection),
+                    white(0.10f * reflection),
                     white(0.025f * reflection),
                     Color.TRANSPARENT,
-                    black(0.16f * shadow)
+                    black(0.10f * shadow)
                 ),
-                floatArrayOf(0f, 0.22f, 0.62f, 1f),
+                floatArrayOf(0f, 0.08f, 0.36f, 1f),
                 Shader.TileMode.CLAMP
             )
 
@@ -139,7 +138,7 @@ internal object SamsungKeyBevel {
                     Color.TRANSPARENT,
                     black(0.30f * shadow)
                 ),
-                floatArrayOf(0f, 0.22f, 0.62f, 1f),
+                floatArrayOf(0f, 0.08f, 0.36f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
