@@ -115,7 +115,8 @@ object ViewGlassUnderlay {
             }
             val result = stock()
             if (target.rimOnTop && target.tinted != null && target.stockAlpha > 0) {
-                val strength = if (GlassConfig.glassAvailable) target.appliedAlpha.coerceAtLeast(0) / target.stockAlpha.toFloat() else 1f
+                val glassAvailable = target.glassAvailable?.invoke() ?: GlassConfig.glassAvailable
+                val strength = if (glassAvailable) target.appliedAlpha.coerceAtLeast(0) / target.stockAlpha.toFloat() else 1f
                 target.glass?.drawRim(canvas, strength, target.sheenOnTop, target.rimExtend?.invoke(view) ?: 0)
             }
             return result
@@ -213,7 +214,8 @@ object ViewGlassUnderlay {
         sheenOnTop: Boolean = false,
         backdrop: ((View) -> Drawable?)? = null,
         rimExtend: ((View) -> Int)? = null,
-        glassFade: (() -> Float)? = null
+        glassFade: (() -> Float)? = null,
+        glassAvailable: (() -> Boolean)? = null
     ) {
         val existing = targets[view]
         if (existing == null) {
@@ -226,6 +228,7 @@ object ViewGlassUnderlay {
                     it.backdrop = backdrop
                     it.rimExtend = rimExtend
                     it.glassFade = glassFade
+                    it.glassAvailable = glassAvailable
                 }
         } else {
             existing.tintInGlass = tintInGlass
@@ -239,6 +242,7 @@ object ViewGlassUnderlay {
             existing.backdrop = backdrop
             existing.rimExtend = rimExtend
             existing.glassFade = glassFade
+            existing.glassAvailable = glassAvailable
         }
         view.invalidate()
     }
@@ -308,7 +312,7 @@ object ViewGlassUnderlay {
                 target.openEdges,
                 target.join.takeIf { target.joinActive },
                 target.glassDim,
-                !GlassConfig.glassAvailable,
+                !(target.glassAvailable?.invoke() ?: GlassConfig.glassAvailable),
                 target.imageContent,
                 target.rimOnTop,
                 target.segmented

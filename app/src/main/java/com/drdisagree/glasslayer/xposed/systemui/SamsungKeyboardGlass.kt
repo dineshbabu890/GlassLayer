@@ -13,8 +13,6 @@ import androidx.core.graphics.ColorUtils
 import com.drdisagree.glasslayer.data.source.PrefKeys
 import com.drdisagree.glasslayer.xposed.hook.Guard
 import com.drdisagree.glasslayer.xposed.glass.BackdropCapture
-import com.drdisagree.glasslayer.xposed.glass.ScreenCaptureBridge
-import com.drdisagree.glasslayer.xposed.glass.ComposeLiquidGlass
 import com.drdisagree.glasslayer.xposed.hook.HookEnv
 import com.drdisagree.glasslayer.xposed.hook.call
 import com.drdisagree.glasslayer.xposed.hook.hookAllAfter
@@ -97,10 +95,7 @@ object SamsungKeyboardGlass {
         }
 
         val state = "board=${board.width}x${board.height} panels=$panelsAttached keys=$keysAttached " +
-            "capture=${ScreenCaptureBridge.isAvailable} " +
-            "backdrop=${BackdropCapture.isAvailable} " +
-            "compose=${ComposeLiquidGlass.isAvailable} " +
-            "glass=${GlassConfig.glassAvailable} active=${GlassConfig.keyboardActive}"
+            "nativeGlass=${BackdropCapture.isAvailable} active=${GlassConfig.keyboardActive}"
         if (state != lastReport) {
             lastReport = state
             HookEnv.log("$LOG_TAG: $state")
@@ -156,7 +151,8 @@ object SamsungKeyboardGlass {
             source = { panelSource(it) },
             rimOnTop = true,
             sheenOnTop = true,
-            backdrop = { target -> slab.also { it.setBounds(0, 0, target.width, target.height) } }
+            backdrop = { target -> slab.also { it.setBounds(0, 0, target.width, target.height) } },
+            glassAvailable = { BackdropCapture.isAvailable }
         )
         updateBlur(view)
         return true
@@ -175,7 +171,8 @@ object SamsungKeyboardGlass {
                 else GlassConfig.keyboardKeyTint
             },
             source = { keySource(it) },
-            rimOnTop = true
+            rimOnTop = true,
+            glassAvailable = { BackdropCapture.isAvailable }
         )
         return true
     }

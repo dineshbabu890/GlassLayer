@@ -38,6 +38,7 @@ internal class UnderlayTarget(
     var backdrop: ((View) -> Drawable?)? = null
     var rimExtend: ((View) -> Int)? = null
     var glassFade: (() -> Float)? = null
+    var glassAvailable: (() -> Boolean)? = null
 
     companion object {
         const val OPAQUE = 255
