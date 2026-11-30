@@ -1,5 +1,6 @@
 package com.drdisagree.glasslayer.xposed.systemui
 
+import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.view.View
 import com.drdisagree.glasslayer.xposed.glass.GlassJoin
@@ -39,6 +40,7 @@ internal class UnderlayTarget(
     var rimExtend: ((View) -> Int)? = null
     var glassFade: (() -> Float)? = null
     var glassAvailable: (() -> Boolean)? = null
+    var afterDraw: ((View, Canvas) -> Unit)? = null
 
     companion object {
         const val OPAQUE = 255

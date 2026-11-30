@@ -119,6 +119,13 @@ object ViewGlassUnderlay {
                 val strength = if (glassAvailable) target.appliedAlpha.coerceAtLeast(0) / target.stockAlpha.toFloat() else 1f
                 target.glass?.drawRim(canvas, strength, target.sheenOnTop, target.rimExtend?.invoke(view) ?: 0)
             }
+            target.afterDraw?.let { overlay ->
+                if (target.active()) {
+                    Guard.run("ViewGlassUnderlay.afterDraw", Unit) {
+                        overlay(view, canvas)
+                    }
+                }
+            }
             return result
         } finally {
             if (count >= 0) canvas.restoreToCount(count)
@@ -215,7 +222,8 @@ object ViewGlassUnderlay {
         backdrop: ((View) -> Drawable?)? = null,
         rimExtend: ((View) -> Int)? = null,
         glassFade: (() -> Float)? = null,
-        glassAvailable: (() -> Boolean)? = null
+        glassAvailable: (() -> Boolean)? = null,
+        afterDraw: ((View, Canvas) -> Unit)? = null
     ) {
         val existing = targets[view]
         if (existing == null) {
@@ -229,6 +237,7 @@ object ViewGlassUnderlay {
                     it.rimExtend = rimExtend
                     it.glassFade = glassFade
                     it.glassAvailable = glassAvailable
+                    it.afterDraw = afterDraw
                 }
         } else {
             existing.tintInGlass = tintInGlass
@@ -243,6 +252,7 @@ object ViewGlassUnderlay {
             existing.rimExtend = rimExtend
             existing.glassFade = glassFade
             existing.glassAvailable = glassAvailable
+            existing.afterDraw = afterDraw
         }
         view.invalidate()
     }
