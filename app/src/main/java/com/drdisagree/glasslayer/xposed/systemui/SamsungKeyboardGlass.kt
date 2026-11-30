@@ -12,6 +12,9 @@ import android.view.Window
 import androidx.core.graphics.ColorUtils
 import com.drdisagree.glasslayer.data.source.PrefKeys
 import com.drdisagree.glasslayer.xposed.hook.Guard
+import com.drdisagree.glasslayer.xposed.glass.BackdropCapture
+import com.drdisagree.glasslayer.xposed.glass.ScreenCaptureBridge
+import com.drdisagree.glasslayer.xposed.glass.ComposeLiquidGlass
 import com.drdisagree.glasslayer.xposed.hook.HookEnv
 import com.drdisagree.glasslayer.xposed.hook.call
 import com.drdisagree.glasslayer.xposed.hook.hookAllAfter
@@ -94,7 +97,10 @@ object SamsungKeyboardGlass {
         }
 
         val state = "board=${board.width}x${board.height} panels=$panelsAttached keys=$keysAttached " +
-            "glass=${GlassConfig.glassAvailable} active=${GlassConfig.keyboardActive}"
+            "capture=${ScreenCaptureBridge.isAvailable} " +
+            "backdrop=${BackdropCapture.isAvailable} " +
+            "compose=${ComposeLiquidGlass.isAvailable} " +
+            "glass=${GlassConfig.glassAvailable} active=${GlassConfig.keyboardActive}
         if (state != lastReport) {
             lastReport = state
             HookEnv.log("$LOG_TAG: $state")
