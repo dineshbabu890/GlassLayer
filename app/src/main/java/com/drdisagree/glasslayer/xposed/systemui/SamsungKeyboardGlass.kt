@@ -172,10 +172,9 @@ object SamsungKeyboardGlass {
             },
             source = { keySource(it) },
             tintInGlass = true,
-            rimOnTop = true,
+            rimOnTop = false,
             sheenOnTop = false,
             glassAvailable = { BackdropCapture.isAvailable },
-            afterDraw = { key, canvas -> SamsungKeyBevel.draw(key, canvas) }
         )
         return true
     }
