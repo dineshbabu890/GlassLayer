@@ -171,8 +171,8 @@ object SamsungKeyboardGlass {
                 else GlassConfig.samsungKeyboardKeyTint
             },
             source = { keySource(it) },
-            tintInGlass = false,
-            rimOnTop = true,
+            tintInGlass = true,
+            rimOnTop = false,
             sheenOnTop = false,
             glassAvailable = { BackdropCapture.isAvailable },
         )
