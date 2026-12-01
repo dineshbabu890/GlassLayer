@@ -44,6 +44,7 @@ object ComposeLiquidGlass : BackdropClient {
     private const val LAYOUT_COORDINATES_CLASS = "androidx.compose.ui.layout.LayoutCoordinates"
     private const val INT_STATE_CLASS = "androidx.compose.runtime.ParcelableSnapshotMutableIntState"
     private const val AMBIENT_REFRESH_RATE = 30f
+    private const val MAX_REFRESH_RATE = 30f
 
     private val surfaces = WeakHashMap<Any, GlassSurface>()
     private val views = WeakHashMap<View, Long>()
@@ -105,13 +106,13 @@ object ComposeLiquidGlass : BackdropClient {
         get() = blurHint
 
     override val wantsFullDisplay: Boolean
-        get() = !ambientCapture
+        get() = false
 
     @Volatile
     private var displayRefreshRate = DEFAULT_REFRESH_RATE
 
     override val refreshRate: Float
-        get() = if (ambientCapture) minOf(AMBIENT_REFRESH_RATE, displayRefreshRate) else displayRefreshRate
+        get() = minOf(MAX_REFRESH_RATE, displayRefreshRate)
 
     val isAvailable: Boolean
         get() = BackdropCapture.isAvailable && localToScreen != null
@@ -586,7 +587,12 @@ object ComposeLiquidGlass : BackdropClient {
         lastFrameAt = now
         val stale = staleMs()
         views.entries.toList().forEach { (view, lastDrawn) ->
-            if (now - lastDrawn <= stale || pendingViews.containsKey(view)) view.invalidate() else views.remove(view)
+            if (!view.isAttachedToWindow || !view.isShown || (now - lastDrawn > stale && !pendingViews.containsKey(view))) {
+                views.remove(view)
+                pendingViews.remove(view)
+            } else {
+                view.invalidate()
+            }
         }
         pendingViews.clear()
     }
