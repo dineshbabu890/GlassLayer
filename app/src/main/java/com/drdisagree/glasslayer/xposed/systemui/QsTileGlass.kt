@@ -1,3 +1,4 @@
+
 package com.drdisagree.glasslayer.xposed.systemui
 
 import android.graphics.Color
@@ -21,94 +22,242 @@ import com.drdisagree.glasslayer.xposed.hook.setField
 import java.lang.reflect.Method
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 object QsTileGlass {
 
-    private const val TILE_DEFAULTS = "${SystemUiModule.PACKAGE}.qs.panels.ui.compose.infinitegrid.TileDefaults"
-    private const val TILE_KT = "${SystemUiModule.PACKAGE}.qs.panels.ui.compose.infinitegrid.TileKt"
+    private const val TILE_DEFAULTS =
+        "${SystemUiModule.PACKAGE}.qs.panels.ui.compose.infinitegrid.TileDefaults"
+
+    private const val TILE_KT =
+        "${SystemUiModule.PACKAGE}.qs.panels.ui.compose.infinitegrid.TileKt"
+
     private const val STATE_ACTIVE = 2
     private const val RGB_MASK = 0x00FFFFFF
-    private const val EXPANDABLE_CONTROLLER_KT = "com.android.compose.animation.ExpandableControllerKt"
+
+    private const val EXPANDABLE_CONTROLLER_KT =
+        "com.android.compose.animation.ExpandableControllerKt"
 
     private val tileModifierToOriginal = WeakHashMap<Any, Any>()
-    private val recomposeScopes = Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
+
+    private val recomposeScopes =
+        Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
+
     private val mainHandler = Handler(Looper.getMainLooper())
+
     private val composing = ArrayDeque<ExpandableState>()
+
+    private val attachedLogged = AtomicBoolean(false)
+    private val drawingLogged = AtomicBoolean(false)
 
     fun install(): Int {
         var hooks = 0
-        hooks += HookEnv.findClass(TILE_KT).hookAll("TileExpandable") { chain ->
+
+        val tileClass = HookEnv.findClass(TILE_KT)
+
+        // Primary target: the actual tile container, which owns
+        // the tile shape and its background modifier.
+        val containerHooks = tileClass.hookAll("TileContainer") { chain ->
             val state = ExpandableState()
             composing.addLast(state)
+
             try {
-                chain.proceedWithArgs { args -> applyTileGlass(chain.executable as Method, args, state) }
+                chain.proceedWithArgs { args ->
+                    applyTileGlass(
+                        chain.executable as Method,
+                        args,
+                        state
+                    )
+                }
             } finally {
                 composing.removeLastOrNull()
             }
         }
-        hooks += HookEnv.findClass(EXPANDABLE_CONTROLLER_KT).hookMatchingAfter(Regex("rememberExpandableController.*")) { _, result ->
-            composing.lastOrNull()?.let { it.controller = result }
+
+        if (containerHooks > 0) {
+            hooks += containerHooks
+            HookEnv.log(
+                "QsTileGlass: using TileContainer ($containerHooks hooks)"
+            )
+        } else {
+            // Compatibility fallback for Samsung implementations
+            // that expose the older TileExpandable method.
+            val fallbackHooks = tileClass.hookAll("TileExpandable") { chain ->
+                val state = ExpandableState()
+                composing.addLast(state)
+
+                try {
+                    chain.proceedWithArgs { args ->
+                        applyTileGlass(
+                            chain.executable as Method,
+                            args,
+                            state
+                        )
+                    }
+                } finally {
+                    composing.removeLastOrNull()
+                }
+            }
+
+            hooks += fallbackHooks
+            HookEnv.log(
+                "QsTileGlass: TileContainer unavailable; " +
+                    "TileExpandable fallback ($fallbackHooks hooks)"
+            )
         }
 
-        hooks += HookEnv.findClass(TILE_DEFAULTS).hookAllAfter("getColorForState") { chain, result ->
-            captureRecomposeScope(chain.executable as Method, chain.args)
-            if (GlassConfig.tilesActive) applyGlassTileAlpha(chain.args.firstOrNull(), result)
-        }
+        hooks += HookEnv.findClass(EXPANDABLE_CONTROLLER_KT)
+            .hookMatchingAfter(
+                Regex("rememberExpandableController.*")
+            ) { _, result ->
+                composing.lastOrNull()?.let {
+                    it.controller = result
+                }
+            }
+
+        hooks += HookEnv.findClass(TILE_DEFAULTS)
+            .hookAllAfter("getColorForState") { chain, result ->
+                captureRecomposeScope(
+                    chain.executable as Method,
+                    chain.args
+                )
+
+                if (GlassConfig.tilesActive) {
+                    applyGlassTileAlpha(
+                        chain.args.firstOrNull(),
+                        result
+                    )
+                }
+            }
+
         return hooks
     }
 
     fun refresh() {
         mainHandler.post {
-            recomposeScopes.toList().forEach { it.call("invalidateForResult", null) }
+            recomposeScopes.toList().forEach {
+                it.call("invalidateForResult", null)
+            }
         }
     }
 
-    private fun captureRecomposeScope(method: Method, args: List<Any?>) {
-        val composerIndex = method.parameterTypes.indexOfFirst { it.name == ComposeToolkit.COMPOSER_CLASS }
-        args.getOrNull(composerIndex)?.call("getRecomposeScope")?.let { recomposeScopes.add(it) }
+    private fun captureRecomposeScope(
+        method: Method,
+        args: List<Any?>
+    ) {
+        val composerIndex = method.parameterTypes.indexOfFirst {
+            it.name == ComposeToolkit.COMPOSER_CLASS
+        }
+
+        args.getOrNull(composerIndex)
+            ?.call("getRecomposeScope")
+            ?.let { recomposeScopes.add(it) }
     }
 
-    private fun applyTileGlass(method: Method, args: Array<Any?>, state: ExpandableState) {
+    private fun applyTileGlass(
+        method: Method,
+        args: Array<Any?>,
+        state: ExpandableState
+    ) {
         val types = method.parameterTypes
-        val modifierIndex = types.indexOfFirst { it.name == ComposeToolkit.MODIFIER_CLASS }
-        val shapeIndex = types.indexOfFirst { it.name == ComposeToolkit.SHAPE_CLASS }
+
+        val modifierIndex = types.indexOfFirst {
+            it.name == ComposeToolkit.MODIFIER_CLASS
+        }
+
+        val shapeIndex = types.indexOfFirst {
+            it.name == ComposeToolkit.SHAPE_CLASS
+        }
+
         if (modifierIndex == -1 || shapeIndex == -1) return
 
         val modifier = args[modifierIndex] ?: return
         val original = tileModifierToOriginal[modifier] ?: modifier
+
         args[modifierIndex] = original
+
         if (!GlassConfig.tilesActive) return
 
         val shape = args[shapeIndex] ?: return
-        val drawer = ComposeModifiers.proxy("QsTileGlass.draw") { drawScope -> drawTileGlass(drawScope, shape, state) } ?: return
-        ComposeModifiers.drawBehind(original, drawer)?.let {
-            tileModifierToOriginal[it] = original
-            args[modifierIndex] = it
-        }
-    }
 
-    private fun drawTileGlass(drawScope: Any, shape: Any, state: ExpandableState) {
-        if (!GlassConfig.tilesActive || ExpandableTransitions.isTransitioning(state.controller)) return
-        Guard.run("QsTileGlass.tile_glass", Unit) {
-            ComposeLiquidGlass.draw(
-                drawScope,
-                shape,
-                GlassConfig.surface(PrefKeys.TILES).blurRadiusPx,
-                Color.TRANSPARENT,
-                GlassConfig.surface(PrefKeys.TILES).style
+        val drawer = ComposeModifiers.proxy("QsTileGlass.draw") {
+            drawScope ->
+            drawTileGlass(drawScope, shape, state)
+        } ?: return
+
+        val glassModifier =
+            ComposeModifiers.drawBehind(original, drawer) ?: return
+
+        tileModifierToOriginal[glassModifier] = original
+        args[modifierIndex] = glassModifier
+
+        if (attachedLogged.compareAndSet(false, true)) {
+            HookEnv.log(
+                "QsTileGlass: glass modifier attached; " +
+                    "method=${method.name}, " +
+                    "modifierIndex=$modifierIndex, " +
+                    "shapeIndex=$shapeIndex"
             )
         }
     }
 
-    private fun applyGlassTileAlpha(tileUiState: Any?, colors: Any?) {
+    private fun drawTileGlass(
+        drawScope: Any,
+        shape: Any,
+        state: ExpandableState
+    ) {
+        if (!GlassConfig.tilesActive) return
+
+        if (ExpandableTransitions.isTransitioning(state.controller)) {
+            return
+        }
+
+        if (drawingLogged.compareAndSet(false, true)) {
+            HookEnv.log(
+                "QsTileGlass: tile drawing callback reached"
+            )
+        }
+
+        Guard.run("QsTileGlass.tile_glass", Unit) {
+            val surface = GlassConfig.surface(PrefKeys.TILES)
+
+            ComposeLiquidGlass.draw(
+                drawScope,
+                shape,
+                surface.blurRadiusPx,
+                Color.TRANSPARENT,
+                surface.style
+            )
+        }
+    }
+
+    private fun applyGlassTileAlpha(
+        tileUiState: Any?,
+        colors: Any?
+    ) {
         val state = tileUiState.anyField("visualState", "state") as? Int
+
         if (state == STATE_ACTIVE) {
-            val dualTarget = colors.rgb("background").let { it != null && it != colors.rgb("iconBackground") }
-            colors.scaleColorAlpha("background", if (dualTarget) GlassConfig.tileTint else GlassConfig.activeTileTint)
-            colors.scaleColorAlpha("iconBackground", GlassConfig.activeTileTint)
+            val dualTarget = colors.rgb("background").let {
+                it != null && it != colors.rgb("iconBackground")
+            }
+
+            colors.scaleColorAlpha(
+                "background",
+                if (dualTarget) GlassConfig.tileTint
+                else GlassConfig.activeTileTint
+            )
+
+            colors.scaleColorAlpha(
+                "iconBackground",
+                GlassConfig.activeTileTint
+            )
         } else {
-            colors.scaleColorAlpha("background", GlassConfig.tileTint)
+            colors.scaleColorAlpha(
+                "background",
+                GlassConfig.tileTint
+            )
         }
     }
 
@@ -117,10 +266,22 @@ object QsTileGlass {
         return ComposeToolkit.toArgb(color)?.and(RGB_MASK)
     }
 
-    private fun Any?.scaleColorAlpha(field: String, factor: Float) {
+    private fun Any?.scaleColorAlpha(
+        field: String,
+        factor: Float
+    ) {
         val color = field(field) as? Long ?: return
         val argb = ComposeToolkit.toArgb(color) ?: return
-        val alpha = (255 * factor).roundToInt().coerceIn(0, 255)
-        setField(field, ComposeToolkit.colorOf(ColorUtils.setAlphaComponent(argb, alpha)))
+
+        val alpha = (255 * factor)
+            .roundToInt()
+            .coerceIn(0, 255)
+
+        setField(
+            field,
+            ComposeToolkit.colorOf(
+                ColorUtils.setAlphaComponent(argb, alpha)
+            )
+        )
     }
 }
